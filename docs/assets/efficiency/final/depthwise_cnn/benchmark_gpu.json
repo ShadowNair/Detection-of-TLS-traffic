@@ -1,0 +1,93 @@
+{
+  "model": "depthwise_cnn",
+  "model_config": {
+    "name": "depthwise_cnn",
+    "num_classes": 252,
+    "max_packet_size": 2048,
+    "size_embedding_dim": 16,
+    "direction_embedding_dim": 4,
+    "position_embedding_dim": 6,
+    "hidden_dim": 64,
+    "classifier_dim": 128,
+    "dropout": 0.15
+  },
+  "device": "cuda",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "logical_cpu_count": 2,
+  "torch_version": "2.14.1+cu130",
+  "numpy_version": "2.4.6",
+  "cuda_device": "Tesla T4",
+  "cpu_threads": 1,
+  "checkpoint_bytes": 470983,
+  "parameter_count": 111516,
+  "parameter_bytes": 446064,
+  "load_seconds": 0.1885884929997701,
+  "peak_rss_after_load_mb": 612.86328125,
+  "model_only": [
+    {
+      "batch_size": 1,
+      "repeats": 100,
+      "p50_batch_ms": 3.1160425,
+      "p95_batch_ms": 3.8559149,
+      "p99_batch_ms": 3.95331719,
+      "mean_batch_ms": 3.2301770399999996,
+      "p50_per_flow_ms": 3.1160425,
+      "throughput_flows_per_second": 320.9198847576694
+    },
+    {
+      "batch_size": 32,
+      "repeats": 100,
+      "p50_batch_ms": 3.5424245,
+      "p95_batch_ms": 3.95222585,
+      "p99_batch_ms": 4.23132620000001,
+      "mean_batch_ms": 3.60596609,
+      "p50_per_flow_ms": 0.110700765625,
+      "throughput_flows_per_second": 9033.36119090188
+    },
+    {
+      "batch_size": 256,
+      "repeats": 100,
+      "p50_batch_ms": 3.3207139999999997,
+      "p95_batch_ms": 4.534947999999998,
+      "p99_batch_ms": 6.024276670000005,
+      "mean_batch_ms": 3.57033571,
+      "p50_per_flow_ms": 0.012971539062499999,
+      "throughput_flows_per_second": 77091.85434216859
+    }
+  ],
+  "end_to_end": [
+    {
+      "batch_size": 1,
+      "repeats": 100,
+      "p50_batch_ms": 3.586295,
+      "p95_batch_ms": 4.500598549999999,
+      "p99_batch_ms": 4.703674650000005,
+      "mean_batch_ms": 3.70217624,
+      "p50_per_flow_ms": 3.586295,
+      "throughput_flows_per_second": 278.8393035151877
+    },
+    {
+      "batch_size": 32,
+      "repeats": 100,
+      "p50_batch_ms": 3.891208,
+      "p95_batch_ms": 5.72491765,
+      "p99_batch_ms": 5.952090580000001,
+      "mean_batch_ms": 4.18566764,
+      "p50_per_flow_ms": 0.12160025,
+      "throughput_flows_per_second": 8223.667303315577
+    },
+    {
+      "batch_size": 256,
+      "repeats": 100,
+      "p50_batch_ms": 3.790293,
+      "p95_batch_ms": 4.41720705,
+      "p99_batch_ms": 5.80895941,
+      "mean_batch_ms": 3.92378943,
+      "p50_per_flow_ms": 0.01480583203125,
+      "throughput_flows_per_second": 67540.95263875378
+    }
+  ],
+  "peak_rss_mb": 1268.36328125,
+  "peak_cuda_allocated_mb": 17.1591796875
+}

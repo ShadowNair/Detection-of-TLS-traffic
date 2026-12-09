@@ -1,0 +1,97 @@
+{
+  "model": "baseline_cnn",
+  "model_config": {
+    "name": "baseline_cnn",
+    "num_classes": 252,
+    "max_packet_size": 2048,
+    "size_embedding_dim": 32,
+    "direction_embedding_dim": 4,
+    "position_embedding_dim": 8,
+    "hidden_dim": 96,
+    "classifier_dim": 192,
+    "dropout": 0.2
+  },
+  "device": "cpu",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+  "logical_cpu_count": 2,
+  "torch_version": "2.14.1+cu130",
+  "numpy_version": "2.4.6",
+  "cuda_device": null,
+  "cpu_threads": 1,
+  "checkpoint_bytes": 1470187,
+  "parameter_count": 361304,
+  "parameter_bytes": 1445216,
+  "load_seconds": 0.019504445000166015,
+  "peak_rss_after_load_mb": 578.890625,
+  "model_only": [
+    {
+      "batch_size": 1,
+      "repeats": 200,
+      "p50_batch_ms": 1.8257965,
+      "p95_batch_ms": 2.91643115,
+      "p99_batch_ms": 3.149499929999999,
+      "mean_batch_ms": 1.91174522,
+      "p50_per_flow_ms": 1.8257965,
+      "throughput_flows_per_second": 547.7061655009197
+    },
+    {
+      "batch_size": 32,
+      "repeats": 200,
+      "p50_batch_ms": 13.358516,
+      "p95_batch_ms": 16.398001299999994,
+      "p99_batch_ms": 17.505074259999997,
+      "mean_batch_ms": 12.816168065,
+      "p50_per_flow_ms": 0.417453625,
+      "throughput_flows_per_second": 2395.4756651113044
+    },
+    {
+      "batch_size": 256,
+      "repeats": 200,
+      "p50_batch_ms": 78.30212850000001,
+      "p95_batch_ms": 111.29585624999999,
+      "p99_batch_ms": 123.69196681999999,
+      "mean_batch_ms": 81.431777025,
+      "p50_per_flow_ms": 0.30586768945312504,
+      "throughput_flows_per_second": 3269.387498195531
+    }
+  ],
+  "end_to_end": [
+    {
+      "batch_size": 1,
+      "repeats": 200,
+      "p50_batch_ms": 1.8933345,
+      "p95_batch_ms": 2.1529558,
+      "p99_batch_ms": 2.3322522599999997,
+      "mean_batch_ms": 1.907879985,
+      "p50_per_flow_ms": 1.8933345,
+      "throughput_flows_per_second": 528.1686886284489
+    },
+    {
+      "batch_size": 32,
+      "repeats": 200,
+      "p50_batch_ms": 13.6337935,
+      "p95_batch_ms": 16.217836949999995,
+      "p99_batch_ms": 18.601470769999995,
+      "mean_batch_ms": 13.9620624,
+      "p50_per_flow_ms": 0.426056046875,
+      "throughput_flows_per_second": 2347.109041955198
+    },
+    {
+      "batch_size": 256,
+      "repeats": 200,
+      "p50_batch_ms": 78.08005399999999,
+      "p95_batch_ms": 116.40646185,
+      "p99_batch_ms": 123.83996908999998,
+      "mean_batch_ms": 82.83363712500001,
+      "p50_per_flow_ms": 0.30500021093749996,
+      "throughput_flows_per_second": 3278.686257056124
+    }
+  ],
+  "peak_rss_mb": 578.890625,
+  "torchscript": {
+    "success": true,
+    "path": "/content/drive/MyDrive/Kursach/traffic_detection/efficiency_results/final/baseline_cnn/model.ts",
+    "bytes": 1518313
+  }
+}

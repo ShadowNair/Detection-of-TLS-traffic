@@ -1,0 +1,11 @@
+{
+  "model": "tiny_cnn",
+  "rows": 412428,
+  "macro_f1": 0.9327493396398915,
+  "weighted_f1": 0.9544127336269239,
+  "accuracy": 0.9568918696111807,
+  "mean_confidence_correct": 0.9497515559196472,
+  "mean_confidence_incorrect": 0.5595558881759644,
+  "mean_margin_correct": 0.9238792657852173,
+  "mean_margin_incorrect": 0.25768783688545227
+}

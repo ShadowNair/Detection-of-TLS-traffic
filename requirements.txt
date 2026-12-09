@@ -6,4 +6,5 @@ catboost>=1.2,<2
 torch>=2.3,<3
 tqdm>=4.66,<5
 matplotlib>=3.9,<4
+tabulate>=0.9,<1
 

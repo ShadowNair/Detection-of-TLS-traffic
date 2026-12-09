@@ -1,5 +1,8 @@
 # Детектирование приложений в зашифрованном TCP-трафике
 
+Полный объединённый отчёт по исходному и дополнительному заданиям:
+[`REPORT.md`](REPORT.md).
+
 Рабочий ML-проект для соревнования `Who's Talking: Classify Encrypted TCP
 Traffic`. Модель получает только 30 знаковых размеров TCP-пакетов: знак задаёт
 направление, ноль является хвостовым padding.
@@ -16,7 +19,49 @@ Traffic`. Модель получает только 30 знаковых раз�
 - корректные macro-F1, weighted-F1 и accuracy;
 - потоковый анализ полного датасета и PNG-графики для отчёта;
 - профили и позиционные паттерны всех 252 приложений с кластерным анализом;
-- готовый [Colab notebook](traffic_detection_colab.ipynb).
+- готовый [Colab notebook](traffic_detection_colab.ipynb);
+- отдельный [Colab-репорт по эффективности](efficiency_experiments_colab.ipynb)
+  с компактными CNN, MLP, latency/throughput benchmark и анализом ошибок.
+
+## Дополнительные эксперименты по эффективности
+
+Задание по сравнению качества, скорости и размера вынесено в отдельный
+ноутбук [`efficiency_experiments_colab.ipynb`](efficiency_experiments_colab.ipynb).
+Он не изменяет исходный pipeline и использует новое фиксированное разбиение
+`90/5/5`, чтобы test не участвовал в подборе архитектуры.
+
+Проверяются четыре обоснованные гипотезы: исходная CNN, TinyCNN, CNN с
+depthwise separable свёртками и быстрый MLP. После дешёвого скрининга полностью
+обучаются только baseline и два зафиксированных финалиста. Для них измеряются
+`macro-F1`, latency `p50/p95/p99`, throughput, размер, число параметров,
+peak RSS, время загрузки и TorchScript-экспорт. Итог строится по Парето-фронту
+при допустимом проигрыше качества не более `0.003`.
+
+Полная методика и правила интерпретации приведены в
+[`docs/efficiency_experiment_methodology.md`](docs/efficiency_experiment_methodology.md).
+Фактические результаты полного запуска, сравнение компромиссов и анализ
+ошибок приведены в
+[`docs/efficiency_experiment_results.md`](docs/efficiency_experiment_results.md).
+
+Итог полного запуска на фиксированном test из 412 428 потоков:
+
+| Модель | Macro-F1 | Параметры | Checkpoint | CPU p50, поток | CPU throughput |
+|---|---:|---:|---:|---:|---:|
+| Baseline CNN | **0,94520** | 361 304 | 1,402 МБ | 1,893 мс | 528 потоков/с |
+| TinyCNN | 0,93275 | 192 396 | 0,752 МБ | **1,541 мс** | **649 потоков/с** |
+| DepthwiseCNN | 0,90479 | **111 516** | **0,449 МБ** | 2,638 мс | 379 потоков/с |
+
+При заранее установленном допустимом снижении macro-F1 не более `0,003`
+остаётся Baseline CNN: TinyCNN проигрывает `0,01245`, а DepthwiseCNN —
+`0,04041`. TinyCNN представляет полезный альтернативный режим, если допустима
+потеря 1,25 процентного пункта macro-F1: она содержит на 46,7% меньше
+параметров и увеличивает CPU batch-1 throughput на 22,9%. DepthwiseCNN
+отклонена: несмотря на меньший размер, она одновременно заметно менее точна и
+на 39,3% медленнее baseline на CPU при обработке одного потока.
+
+![Качество и CPU latency](docs/assets/efficiency/summary/quality_vs_latency.png)
+
+![Качество и размер модели](docs/assets/efficiency/summary/quality_vs_size.png)
 
 ## Быстрый запуск в Google Colab
 
@@ -320,6 +365,18 @@ python scripts/analyze_application_patterns.py \
 создаёт `application_profiles.csv`, таблицы ближайших профилей, JSON с
 выводами и восемь PNG-графиков. Небольшие результаты из `analysis_results`
 предназначены для публикации вместе с кодом.
+
+## Презентация
+
+Готовая презентация для защиты находится в
+[`presentation/traffic_detection_presentation.pptx`](presentation/traffic_detection_presentation.pptx).
+Она рассчитана примерно на 7–8 минут и содержит встроенные заметки докладчика.
+Отдельный текст выступления и короткие ответы на возможные вопросы находятся в
+[`presentation/speech_7min.md`](presentation/speech_7min.md).
+
+Исходник генерации слайдов сохранён в
+`presentation/build_presentation.mjs`. Графики и численные результаты берутся
+из версионируемых материалов в `analysis_results` и `docs/assets`.
 
 ## Публикация в Git
 

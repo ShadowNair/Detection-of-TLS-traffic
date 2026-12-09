@@ -22,6 +22,7 @@ smoke/
 # Small, reproducible EDA tables are intentionally versioned.
 !analysis_results/*.csv
 !docs/assets/evaluation/*.csv
+!docs/assets/efficiency/**/*.csv
 
 # Trained models and generated outputs
 *.pt
@@ -34,5 +35,7 @@ submission*.zip
 
 # Document rendering intermediates
 report_rendered/
+.presentation-build/
+presentation/
 *.pdf
 

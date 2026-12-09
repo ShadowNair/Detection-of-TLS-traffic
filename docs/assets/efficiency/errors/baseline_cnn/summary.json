@@ -1,0 +1,11 @@
+{
+  "model": "baseline_cnn",
+  "rows": 412428,
+  "macro_f1": 0.9452022388230247,
+  "weighted_f1": 0.9593397394604118,
+  "accuracy": 0.9619545714645951,
+  "mean_confidence_correct": 0.9548121690750122,
+  "mean_confidence_incorrect": 0.5773329734802246,
+  "mean_margin_correct": 0.9320359230041504,
+  "mean_margin_incorrect": 0.26163896918296814
+}

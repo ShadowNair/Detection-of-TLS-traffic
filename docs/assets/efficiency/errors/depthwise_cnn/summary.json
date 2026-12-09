@@ -1,0 +1,11 @@
+{
+  "model": "depthwise_cnn",
+  "rows": 412428,
+  "macro_f1": 0.9047891256477827,
+  "weighted_f1": 0.9435694100156999,
+  "accuracy": 0.9458838876118983,
+  "mean_confidence_correct": 0.9396629929542542,
+  "mean_confidence_incorrect": 0.5411792397499084,
+  "mean_margin_correct": 0.9082452058792114,
+  "mean_margin_incorrect": 0.26107263565063477
+}

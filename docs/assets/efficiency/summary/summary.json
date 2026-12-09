@@ -1,0 +1,10 @@
+{
+  "quality_split": "test",
+  "models": 3,
+  "pareto_models": [
+    "baseline_cnn",
+    "tiny_cnn",
+    "depthwise_cnn"
+  ],
+  "warning": "A final choice requires an explicit acceptable macro-F1 drop."
+}
