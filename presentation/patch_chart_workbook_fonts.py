@@ -17,7 +17,7 @@ SOURCES = {
     "package.xlsx": "Source: docs/assets/report/dataset_statistics.json",
     "package2.xlsx": "Source: docs/assets/report/dataset_statistics.json",
     "package3.xlsx": "Source: docs/assets/report/cross_validation_summary.json",
-    "package4.xlsx": "Source: docs/assets/report/model_comparison.png",
+    "package4.xlsx": "Source: docs/assets/evaluation/holdout_evaluation.json",
     "package5.xlsx": "Source: docs/assets/evaluation/evaluation_diagnostics.json",
     "package6.xlsx": "Source: docs/assets/evaluation/confusion_pairs.csv",
 }

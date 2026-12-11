@@ -14,20 +14,29 @@
   эффективностью. Отчёт: [`docs/efficiency_report.md`](docs/efficiency_report.md),
   анализ с графиками: [`notebooks/03_efficiency_analysis.ipynb`](notebooks/03_efficiency_analysis.ipynb).
 
-**Основная часть.** Разбиение 95 / 5, seed 42; CNN обучена 8 эпох. Validation
-использовалась и для выбора (эпоха CNN, остановка CatBoost, вес ансамбля),
-поэтому локальные оценки немного оптимистичны; независимая проверка — Kaggle.
+**Основная часть.** Исходный запуск: разбиение 95 / 5, seed 42; CNN обучена 8
+эпох. Validation в нём использовалась и для выбора (эпоха CNN, остановка
+CatBoost, вес ансамбля), поэтому те же модели дополнительно обучены на
+разбиении 90 / 5 / 5 с отдельной test-частью (вес ансамбля — по validation).
 
 | Модель | Выборка | Результат |
 |---|---|---|
 | CatBoost, до 2 000 потоков на класс | validation | macro-F1 0,7995 |
 | CNN | validation | macro-F1 0,9421 |
 | Ансамбль CNN + CatBoost, 0,8 / 0,2 | validation, на ней же подобран вес | macro-F1 0,9432 |
+| CatBoost, обучен на 90 % | test | macro-F1 0,8003 |
+| CNN, обучена на 90 % | test | macro-F1 0,9402 |
+| Ансамбль 0,8 / 0,2, обучен на 90 % | test | macro-F1 0,9419; прирост к CNN +0,0017, 95 %-й интервал от +0,0010 до +0,0023 |
 | Итоговый submission: ансамбль с exact lookup | скрытая выборка Kaggle | Score 0,94889, Public score 0,94875 при цели 0,92 ([скриншот](docs/assets/report/kaggle_submission_score.jpg)) |
 
-**Дополнительная часть (эффективность).** Другое разбиение — 90 / 5 / 5, seed
-2026; та же архитектура CNN обучена заново, оценка на test (412 428 потоков).
-Числа двух частей получены по разным протоколам и напрямую не сравниваются.
+Exact lookup на отложенной части проверить нельзя: внутри train
+последовательности не повторяются, а в скрытой выборке Kaggle 10 % потоков
+повторяют train. Файл с числами проверки:
+[`docs/assets/evaluation/holdout_evaluation.json`](docs/assets/evaluation/holdout_evaluation.json).
+
+**Дополнительная часть (эффективность).** Разбиение 90 / 5 / 5, seed 2026 —
+то же, что в проверке основной части; та же архитектура CNN обучена заново с
+другим числом эпох, оценка на test (412 428 потоков).
 
 | Модель | Выборка | Результат |
 |---|---|---|
@@ -127,8 +136,8 @@ python scripts/main_task/apply_exact_lookup.py --data-dir data/prepared \
 
 Независимая проверка основной части (раздел 10 ноутбука 01): те же модели
 обучаются на разбиении 90 / 5 / 5, вес ансамбля выбирается на validation,
-метрики и вклад exact lookup считаются на test. Результатов этой проверки в
-репозитории пока нет.
+метрики считаются на test, а таблица exact lookup строится по train и
+применяется к test.
 
 ```bash
 python scripts/efficiency/make_split.py --data-dir data/prepared --output-dir artifacts/holdout/split --seed 2026

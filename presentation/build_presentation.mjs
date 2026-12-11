@@ -396,13 +396,13 @@ function createBodySlide(title, subtitle, source) {
   const slide = createBodySlide(
     "Приложения различаются по размеру и направлению",
     "Показатели стандартизованы относительно среднего по 252 классам",
-    "Источник: analysis_results/selected_application_heatmap.png; analysis_results/selected_application_profiles.csv",
+    "Источник: docs/assets/data_analysis/selected_application_heatmap.png; docs/assets/data_analysis/selected_application_profiles.csv",
   );
 
   addPanel(slide, { left: 72, top: 158, width: 825, height: 482 }, { fill: COLORS.white });
   await addEmbeddedPng(
     slide,
-    path.join(PROJECT_DIR, "analysis_results/selected_application_heatmap.png"),
+    path.join(PROJECT_DIR, "docs/assets/data_analysis/selected_application_heatmap.png"),
     "Тепловая карта поведенческих профилей выбранных приложений",
     { left: 86, top: 174, width: 796, height: 448 },
   );
@@ -434,7 +434,7 @@ function createBodySlide(title, subtitle, source) {
   addNotes(
     slide,
     "Исследовательский анализ подтвердил, что приложения действительно различаются. У Telegram большинство потоков доходят до тридцатого пакета, и почти девяносто процентов байтов идут от сервера. Teams часто использует пакеты, близкие к MTU. У защищенного DNS потоки заметно короче. Тепловая карта показывает, что полезен не один признак, а сочетание длины, размеров, направлений и смен направления.",
-    ["analysis_results/selected_application_heatmap.png.", "analysis_results/selected_application_profiles.csv."],
+    ["docs/assets/data_analysis/selected_application_heatmap.png.", "docs/assets/data_analysis/selected_application_profiles.csv."],
   );
 }
 
@@ -443,7 +443,7 @@ function createBodySlide(title, subtitle, source) {
   const slide = createBodySlide(
     "int16 сохраняет порядок и уменьшает объем данных",
     "Последовательности хранятся как int16, затем модели получают исходные позиции и производные признаки",
-    "Источник: scripts/preprocessing/prepare_data.py; src/traffic_detection/features.py; docs/assets/report/dataset_statistics.json",
+    "Источник: scripts/data/prepare_data.py; src/traffic_detection/features.py; docs/assets/report/dataset_statistics.json",
   );
 
   const steps = [
@@ -497,7 +497,7 @@ function createBodySlide(title, subtitle, source) {
   addNotes(
     slide,
     "Сначала CSV преобразуется в компактную матрицу int16. Этого типа достаточно, потому что размеры лежат примерно между минус 1464 и плюс 1460. Один поток занимает 60 байт без учета метаданных, поэтому массив можно обрабатывать через memory map. Для CNN мы отдельно кодируем абсолютный размер, направление и позицию. Для CatBoost сохраняем тридцать исходных значений и добавляем 33 статистических признака.",
-    ["scripts/preprocessing/prepare_data.py.", "src/traffic_detection/features.py.", "docs/assets/report/dataset_statistics.json."],
+    ["scripts/data/prepare_data.py.", "src/traffic_detection/features.py.", "docs/assets/report/dataset_statistics.json."],
   );
 }
 
@@ -506,7 +506,7 @@ function createBodySlide(title, subtitle, source) {
   const slide = createBodySlide(
     "CNN использует порядок, CatBoost усиливает агрегаты",
     "Ансамбль объединяет вероятности моделей с весами 0,8 и 0,2",
-    "Источник: src/traffic_detection/model.py; scripts/models/train_catboost.py; scripts/submission/tune_ensemble.py",
+    "Источник: src/traffic_detection/models/packet_cnn.py; scripts/main_task/train_catboost.py; scripts/main_task/tune_ensemble.py",
   );
 
   addPanel(slide, { left: 74, top: 166, width: 520, height: 402 }, { fill: COLORS.cyanLight });
@@ -569,17 +569,17 @@ function createBodySlide(title, subtitle, source) {
 
   addNotes(
     slide,
-    "CNN выбрана потому, что порядок пакетов важен. Таблицы embeddings превращают размер, направление и позицию в обучаемые векторы. Свертки ищут локальные шаблоны, например чередование запроса и серии ответов. CatBoost решает другую часть задачи: он хорошо находит пороги и комбинации агрегатов. После настройки мы усредняем вероятности, отдавая CNN вес 0,8. Разные представления дают небольшой, но устойчивый выигрыш ансамбля.",
-    ["src/traffic_detection/model.py.", "scripts/models/train_catboost.py.", "scripts/submission/tune_ensemble.py."],
+    "CNN выбрана потому, что порядок пакетов важен. Таблицы embeddings превращают размер, направление и позицию в обучаемые векторы. Свертки ищут локальные шаблоны, например чередование запроса и серии ответов. CatBoost решает другую часть задачи: он хорошо находит пороги и комбинации агрегатов. Затем мы усредняем вероятности, отдавая CNN вес 0,8; вес выбран на validation. Разные представления дают небольшой выигрыш ансамбля, подтвержденный на отдельной test-части.",
+    ["src/traffic_detection/models/packet_cnn.py.", "scripts/main_task/train_catboost.py.", "scripts/main_task/tune_ensemble.py."],
   );
 }
 
-// Slide 7: validation and holdout.
+// Slide 7: cross-validation and the separate test part.
 {
   const slide = createBodySlide(
-    "Ансамбль достигает macro-F1 0,9432",
-    "Пять stratified folds измеряют устойчивость; итоговые модели дополнительно сравниваются на общей holdout-выборке",
-    "Источник: docs/assets/report/cross_validation_summary.json; docs/assets/report/model_comparison.png",
+    "Ансамбль даёт macro-F1 0,9419 на test",
+    "Пять stratified folds измеряют устойчивость; итог — на отдельной test-части, вес ансамбля выбран на validation",
+    "Источник: docs/assets/report/cross_validation_summary.json; docs/assets/evaluation/holdout_evaluation.json",
   );
 
   addChartTitle(slide, "5-fold cross-validation, macro-F1", 74, 160, 540);
@@ -606,11 +606,11 @@ function createBodySlide(title, subtitle, source) {
     color: COLORS.muted,
   });
 
-  addChartTitle(slide, "Общая holdout-выборка, macro-F1", 678, 160, 500);
+  addChartTitle(slide, "Отдельная test-часть, macro-F1", 678, 160, 500);
   const holdoutChart = slide.charts.add("bar", {
     position: { left: 678, top: 194, width: 500, height: 360 },
     categories: ["CatBoost", "CNN", "Ансамбль"],
-    series: [{ name: "Macro-F1", values: [0.7994978, 0.9420589, 0.9432201], fill: COLORS.green }],
+    series: [{ name: "Macro-F1", values: [0.8003026, 0.9402302, 0.941891], fill: COLORS.green }],
     barOptions: { direction: "column", grouping: "clustered", gapWidth: 58 },
     hasLegend: false,
     xAxis: { textStyle: { fontSize: "11pt" }, line: thinLine },
@@ -618,7 +618,7 @@ function createBodySlide(title, subtitle, source) {
     dataLabels: { showValue: true, position: "outEnd", numberFormatCode: "0.0000", textStyle: { fontSize: "11pt", bold: true } },
   });
   styleChart(holdoutChart);
-  addText(slide, "+0,0012 к CNN", { left: 842, top: 572, width: 180, height: 34 }, {
+  addText(slide, "+0,0017 к CNN", { left: 842, top: 572, width: 180, height: 34 }, {
     fontSize: "16pt",
     bold: true,
     color: COLORS.green,
@@ -627,8 +627,8 @@ function createBodySlide(title, subtitle, source) {
 
   addNotes(
     slide,
-    "Кросс-валидация выполнена на пяти стратифицированных фолдах. CNN показывает средний macro-F1 0,9105 и очень маленькое стандартное отклонение. CatBoost получает 0,8943. На общей отложенной выборке CNN достигает 0,9421, а ансамбль - 0,9432. Прирост небольшой, около 0,0012, но ансамбль сохраняет преимущество благодаря отличающимся ошибкам двух моделей.",
-    ["docs/assets/report/cross_validation_summary.json.", "docs/assets/report/model_comparison.png."],
+    "Кросс-валидация выполнена на пяти стратифицированных фолдах. CNN показывает средний macro-F1 0,9105 и очень маленькое стандартное отклонение. CatBoost получает 0,8943. Итоговое сравнение сделано на отдельной test-части: модели обучены на 90 процентах данных, вес ансамбля выбран на validation. На test CNN достигает 0,9402, а ансамбль - 0,9419. Прирост небольшой, около 0,0017, но его 95-процентный интервал, от 0,0010 до 0,0023, не включает ноль.",
+    ["docs/assets/report/cross_validation_summary.json.", "docs/assets/evaluation/holdout_evaluation.json."],
   );
 }
 
@@ -685,7 +685,7 @@ function createBodySlide(title, subtitle, source) {
 
   addNotes(
     slide,
-    "Дополнительно мы рассчитали ROC-AUC и Precision-Recall на ста тысячах объектов из holdout. ROC-AUC у всех моделей почти равен единице. Для многоклассовой задачи это ожидаемо: в схеме One-vs-Rest у каждого класса очень много отрицательных примеров. Average Precision лучше показывает различия. У CatBoost она равна 0,905, у CNN и ансамбля - около 0,963. На отдельных сложных классах, например Twitch, кривая заметно хуже идеальной.",
+    "Дополнительно мы рассчитали ROC-AUC и Precision-Recall на ста тысячах объектов из validation-выборки. ROC-AUC у всех моделей почти равен единице. Для многоклассовой задачи это ожидаемо: в схеме One-vs-Rest у каждого класса очень много отрицательных примеров. Average Precision лучше показывает различия. У CatBoost она равна 0,905, у CNN и ансамбля - около 0,963. На отдельных сложных классах, например Twitch, кривая заметно хуже идеальной.",
     ["docs/assets/evaluation/evaluation_diagnostics.json.", "docs/assets/evaluation/precision_recall_selected_classes.png."],
   );
 }
@@ -756,23 +756,23 @@ function createBodySlide(title, subtitle, source) {
   const slide = createBodySlide(
     "Ансамбль готов к сабмиту и дальнейшим экспериментам",
     "Решение воспроизводимо в Colab и сохраняет полный путь от исходных данных до отправки результата",
-    "Источник: README.md; scripts/submission/predict_ensemble.py; scripts/submission/apply_exact_lookup.py",
+    "Источник: README.md; scripts/main_task/predict_ensemble.py; scripts/main_task/apply_exact_lookup.py",
   );
 
   addPanel(slide, { left: 74, top: 166, width: 520, height: 452 }, { fill: COLORS.navy });
-  addText(slide, "0,9432", { left: 104, top: 214, width: 460, height: 86 }, {
+  addText(slide, "0,9489", { left: 104, top: 214, width: 460, height: 86 }, {
     fontSize: "48pt",
     bold: true,
     color: COLORS.white,
     alignment: "center",
   });
-  addText(slide, "macro-F1 ансамбля на общей holdout-выборке", { left: 128, top: 316, width: 412, height: 52 }, {
+  addText(slide, "macro-F1 на скрытой выборке Kaggle при цели 0,92", { left: 128, top: 316, width: 412, height: 52 }, {
     fontSize: "17pt",
     color: "#DCE8F0",
     alignment: "center",
   });
   addRect(slide, { left: 130, top: 397, width: 408, height: 1 }, "#41627D");
-  addText(slide, "10,0009% тестовых потоков имеют точное совпадение в train и могут уточняться lookup-модулем", { left: 126, top: 426, width: 416, height: 94 }, {
+  addText(slide, "10,0009% тестовых потоков точно совпадают с train: для них прогноз заменяет lookup-модуль", { left: 126, top: 426, width: 416, height: 94 }, {
     fontSize: "15pt",
     color: COLORS.white,
     alignment: "center",
@@ -797,15 +797,15 @@ function createBodySlide(title, subtitle, source) {
     color: COLORS.navy,
   });
   addBulletList(slide, [
-    "проверить score на закрытом Kaggle leaderboard",
+    "измерить вклад lookup отдельным submission",
     "усилить редкие и часто путаемые классы",
     "оценить Transformer или TCN при том же split",
   ], { left: 664, top: 476, width: 490, height: 120 }, { fontSize: "14pt", spaceAfterPoints: 7 });
 
   addNotes(
     slide,
-    "В результате получился воспроизводимый pipeline: подготовка данных, две модели, подбор ансамбля, диагностика и формирование submission. Лучший результат на общей holdout-выборке - macro-F1 0,9432. Exact lookup покрывает еще около десяти процентов теста точными совпадениями с train. Следующий практический шаг - загрузить submission в Kaggle, проверить закрытый score и затем сосредоточиться на редких и часто путаемых классах.",
-    ["README.md.", "scripts/submission/predict_ensemble.py.", "scripts/submission/apply_exact_lookup.py."],
+    "В результате получился воспроизводимый pipeline: подготовка данных, две модели, подбор ансамбля, диагностика и формирование submission. Итоговый submission - ансамбль с exact lookup - получил на скрытой выборке Kaggle 0,9489 при цели 0,92. На отдельной локальной test-части ансамбль дает 0,9419. Exact lookup заменяет прогноз для примерно десяти процентов теста, которые точно совпадают с train; локально его вклад измерить нельзя, потому что внутри train последовательности не повторяются. Следующий шаг - сосредоточиться на редких и часто путаемых классах.",
+    ["README.md.", "scripts/main_task/predict_ensemble.py.", "scripts/main_task/apply_exact_lookup.py."],
   );
 }
 

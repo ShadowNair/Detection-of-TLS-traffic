@@ -26,8 +26,9 @@ def main() -> None:
     test_ids = np.load(args.data_dir / "test_ids.npy", mmap_mode="r")
     labels = json.loads((args.data_dir / "classes.json").read_text(encoding="utf-8"))
 
-    # support=1: a single exact match in train overrides the model prediction.  The
-    # effect of this step was not validated on a holdout (see REPORT.md, section 10).
+    # support=1: a single exact match in train overrides the model prediction.  Train
+    # sequences do not repeat (checked on 7.4M rows), so a higher threshold empties the
+    # table and a holdout cut from train cannot measure this step (REPORT.md, section 10).
     lookup = PrefixHashLookup(
         prefix_lengths=[30],
         min_support=1,
