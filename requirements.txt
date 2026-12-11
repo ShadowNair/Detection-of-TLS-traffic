@@ -1,10 +1,14 @@
+# Runtime dependencies (the same list as in pyproject.toml).
+# Usual installation:  pip install -e .        (or  pip install -e ".[dev]"  for tests)
 numpy>=1.26,<3
-pandas>=2.2,<3
+pandas>=2.2,<4
 scikit-learn>=1.5,<2
-lightgbm>=4.5,<5
-catboost>=1.2,<2
+scipy>=1.11
 torch>=2.3,<3
-tqdm>=4.66,<5
-matplotlib>=3.9,<4
-tabulate>=0.9,<1
-
+tqdm>=4.66
+matplotlib>=3.8,<4
+tabulate>=0.9
+catboost>=1.2,<2
+onnx>=1.16
+onnxruntime>=1.18
+onnxscript>=0.2

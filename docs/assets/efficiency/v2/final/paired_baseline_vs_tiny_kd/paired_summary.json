@@ -1,0 +1,11 @@
+{
+  "rows": 412428,
+  "both_correct": 390448,
+  "candidate_fixes": 3334,
+  "candidate_regressions": 7717,
+  "both_wrong": 10929,
+  "net_fixed": -4383,
+  "prediction_disagreement_rate": 0.029428166855790586,
+  "baseline_error_rate": 0.03458300600347212,
+  "candidate_error_rate": 0.045210315497492895
+}

@@ -1,40 +1,18 @@
-import importlib.util
-import sys
 import unittest
-from pathlib import Path
 
 import numpy as np
 
-
-# The repository is being migrated to a src layout while the preprocessing
-# package still lives at the project root.  Load this module directly so this
-# test does not change which package the other tests import.
-MODULE_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "src"
-    / "traffic_detection"
-    / "lookup.py"
-)
-SPEC = importlib.util.spec_from_file_location("traffic_detection_lookup", MODULE_PATH)
-assert SPEC is not None and SPEC.loader is not None
-LOOKUP_MODULE = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = LOOKUP_MODULE
-SPEC.loader.exec_module(LOOKUP_MODULE)
-PrefixHashLookup = LOOKUP_MODULE.PrefixHashLookup
+from traffic_detection.lookup import PrefixHashLookup
 
 
 class PrefixHashLookupTests(unittest.TestCase):
     def test_support_and_purity_filtering(self):
         repeated = [10, -20, 30, 0]
         unsupported = [99, -1, 0, 0]
-        X = np.asarray(
-            [repeated, repeated, repeated, repeated, unsupported], dtype=np.int16
-        )
+        X = np.asarray([repeated, repeated, repeated, repeated, unsupported], dtype=np.int16)
         y = np.asarray([7, 7, 7, 9, 9], dtype=np.uint16)
 
-        accepted = PrefixHashLookup(
-            [4], min_support=3, min_purity=0.75, hash_batch_size=2
-        ).fit(X, y)
+        accepted = PrefixHashLookup([4], min_support=3, min_purity=0.75, hash_batch_size=2).fit(X, y)
         prediction, prefix = accepted.predict(
             np.asarray([repeated, unsupported], dtype=np.int16), return_prefix=True
         )
@@ -43,9 +21,7 @@ class PrefixHashLookupTests(unittest.TestCase):
         self.assertEqual(accepted.tables_[0].support.tolist(), [4])
         self.assertEqual(accepted.tables_[0].matched_count.tolist(), [3])
 
-        rejected = PrefixHashLookup(
-            [4], min_support=3, min_purity=0.76
-        ).fit(X, y)
+        rejected = PrefixHashLookup([4], min_support=3, min_purity=0.76).fit(X, y)
         np.testing.assert_array_equal(rejected.predict(X[:1]), [-1])
 
     def test_longest_prefix_backoff(self):
@@ -60,9 +36,7 @@ class PrefixHashLookupTests(unittest.TestCase):
             hash_batch_size=1,
         ).fit(X, y)
 
-        query = np.asarray(
-            [exact, [10, 20, 99, 99], [80, 20, 30, 40]], dtype=np.int16
-        )
+        query = np.asarray([exact, [10, 20, 99, 99], [80, 20, 30, 40]], dtype=np.int16)
         prediction, prefix = lookup.predict(query, return_prefix=True)
         np.testing.assert_array_equal(prediction, [101, 101, -1])
         np.testing.assert_array_equal(prefix, [4, 2, 0])
@@ -78,9 +52,7 @@ class PrefixHashLookupTests(unittest.TestCase):
         np.testing.assert_array_equal(lookup.classes_, [20, 500])
 
     def test_tables_are_compact_sorted_arrays(self):
-        X = np.asarray(
-            [[index, -index, 0, 0] for index in range(1, 21)], dtype=np.int16
-        )
+        X = np.asarray([[index, -index, 0, 0] for index in range(1, 21)], dtype=np.int16)
         y = np.arange(20, dtype=np.uint8)
         lookup = PrefixHashLookup([4], min_support=1).fit(X, y)
         table = lookup.tables_[0]
@@ -99,15 +71,9 @@ class PrefixHashLookupTests(unittest.TestCase):
         y = np.repeat(np.arange(200, dtype=np.uint16), 2)
         query = np.vstack([X[::19], np.zeros((1, 30), dtype=np.int16)])
 
-        small_batches = PrefixHashLookup(
-            [30, 12, 5], min_support=2, hash_batch_size=7
-        ).fit(X, y)
-        large_batches = PrefixHashLookup(
-            [30, 12, 5], min_support=2, hash_batch_size=10_000
-        ).fit(X, y)
-        np.testing.assert_array_equal(
-            small_batches.predict(query), large_batches.predict(query)
-        )
+        small_batches = PrefixHashLookup([30, 12, 5], min_support=2, hash_batch_size=7).fit(X, y)
+        large_batches = PrefixHashLookup([30, 12, 5], min_support=2, hash_batch_size=10_000).fit(X, y)
+        np.testing.assert_array_equal(small_batches.predict(query), large_batches.predict(query))
 
     def test_validates_input(self):
         lookup = PrefixHashLookup([3])

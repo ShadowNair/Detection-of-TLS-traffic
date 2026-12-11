@@ -1,0 +1,56 @@
+{
+  "fingerprint": "3e9e54c1d059528d07d9c8061190126a61cc8d3f5d9600777a707fb99c3b751b",
+  "spec": {
+    "protocol_version": 2,
+    "run_name": "tiny_lr0.001",
+    "model": {
+      "name": "tiny_lr0.001",
+      "num_classes": 252,
+      "architecture": "cnn",
+      "conv_type": "dense",
+      "blocks": [
+        [
+          3,
+          1
+        ],
+        [
+          5,
+          1
+        ]
+      ],
+      "max_packet_size": 2048,
+      "size_embedding_dim": 16,
+      "direction_embedding_dim": 4,
+      "position_embedding_dim": 6,
+      "hidden_dim": 80,
+      "classifier_dim": 128,
+      "dropout": 0.15
+    },
+    "training": {
+      "schedule": "plateau",
+      "max_epochs": 15,
+      "batch_size": 4096,
+      "learning_rate": 0.001,
+      "weight_decay": 0.0001,
+      "label_smoothing": 0.02,
+      "class_weight_alpha": 0.25,
+      "max_class_weight": 5.0,
+      "warmup_epochs": 0.5,
+      "plateau_factor": 0.3,
+      "plateau_patience": 1,
+      "early_stopping_patience": 3,
+      "min_delta": 0.0002,
+      "min_lr": 1e-05,
+      "cap_per_class": 5000,
+      "seed": 42,
+      "distill_alpha": 0.0,
+      "distill_temperature": 2.0
+    },
+    "split": "75551b3fd003cc18",
+    "data": {
+      "rows": 8248546,
+      "classes": 252
+    },
+    "teacher_sha256": null
+  }
+}

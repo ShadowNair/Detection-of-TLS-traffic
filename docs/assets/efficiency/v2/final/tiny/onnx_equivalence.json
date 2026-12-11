@@ -1,0 +1,14 @@
+{
+  "source_checkpoint_sha256": "c364f3d322f241c66c825433ecef2c8ef2f053c35ffa7b4bf11047afbc7a6367",
+  "onnx_sha256": "b6145a1b28d0450d36796b0b104330dee04c20fcbb25fe3c6625811fd05b1f0e",
+  "onnx_bytes": 788567,
+  "rows": 412428,
+  "max_abs_logit_difference": 4.38690185546875e-05,
+  "top1_disagreements": 0,
+  "top1_agreement": 1.0,
+  "test_onnxruntime": {
+    "macro_f1": 0.9439183770231704,
+    "weighted_f1": 0.9591672512440864,
+    "accuracy": 0.9608513485990282
+  }
+}

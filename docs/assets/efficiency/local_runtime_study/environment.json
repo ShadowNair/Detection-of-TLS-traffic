@@ -1,0 +1,16 @@
+{
+  "platform": "Linux-6.18.44-fc-v1478-x86_64-with-glibc2.39",
+  "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "logical_cpu_count": 2,
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "torch": "2.15.0+cu132",
+  "onnxruntime": "1.29.0",
+  "catboost": "1.2.10",
+  "threads": 1,
+  "repeats": 1000,
+  "warmup": 100,
+  "feature_extraction_batch1_mean_ms": 0.22895717000000002,
+  "feature_extraction_batch1_p50_ms": 0.2167205,
+  "note": "random weights / synthetic CatBoost fit: speed only, no quality"
+}

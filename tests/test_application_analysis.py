@@ -1,8 +1,13 @@
 import unittest
+from collections import defaultdict
 
 import numpy as np
 
-from scripts.analyze_application_patterns import build_profile_frame, update_accumulators
+from traffic_detection.analysis.application_profiles import (
+    ClassAccumulator,
+    build_profile_frame,
+    update_accumulators,
+)
 
 
 class ApplicationAnalysisTests(unittest.TestCase):
@@ -12,12 +17,7 @@ class ApplicationAnalysisTests(unittest.TestCase):
         packets[1, :3] = [10, 20, -30]
         packets[2, :4] = [1400, -1400, -60, 60]
         labels = np.asarray(["A", "A", "B"])
-        accumulators = {}
-
         # defaultdict behaviour is used by the production collector.
-        from collections import defaultdict
-        from scripts.analyze_application_patterns import ClassAccumulator
-
         mutable = defaultdict(ClassAccumulator)
         update_accumulators(mutable, labels, packets)
         profiles, positions = build_profile_frame(dict(mutable))

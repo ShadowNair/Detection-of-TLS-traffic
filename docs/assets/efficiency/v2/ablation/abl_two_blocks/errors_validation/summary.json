@@ -1,0 +1,13 @@
+{
+  "run": "abl_two_blocks",
+  "part": "validation",
+  "source_checkpoint_sha256": "9715d8ce75c21733c8727b695ca1347ec1add0470d77548cd93b56f48fe4261b",
+  "rows": 412428,
+  "macro_f1": 0.9302650316414628,
+  "weighted_f1": 0.9477231000635256,
+  "accuracy": 0.9477436061567109,
+  "mean_confidence_correct": 0.9520801305770874,
+  "mean_confidence_incorrect": 0.55215984582901,
+  "mean_margin_correct": 0.9230368137359619,
+  "mean_margin_incorrect": 0.2400081604719162
+}

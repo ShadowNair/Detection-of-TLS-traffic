@@ -13,7 +13,6 @@ from typing import overload
 
 import numpy as np
 
-
 _KEY_DTYPE = np.dtype([("first", "<u8"), ("second", "<u8")])
 
 
@@ -37,12 +36,7 @@ class PrefixTable:
 
     @property
     def nbytes(self) -> int:
-        return int(
-            self.keys.nbytes
-            + self.labels.nbytes
-            + self.support.nbytes
-            + self.matched_count.nbytes
-        )
+        return int(self.keys.nbytes + self.labels.nbytes + self.support.nbytes + self.matched_count.nbytes)
 
 
 class PrefixHashLookup:
@@ -92,7 +86,7 @@ class PrefixHashLookup:
         self.min_purity = float(min_purity)
         self.hash_batch_size = int(hash_batch_size)
 
-    def fit(self, X: np.ndarray, y: np.ndarray) -> "PrefixHashLookup":
+    def fit(self, X: np.ndarray, y: np.ndarray) -> PrefixHashLookup:
         """Fit lookup tables from an ``int16`` packet matrix and integer labels."""
 
         packets = self._validate_packets(X, fitting=True)
@@ -104,9 +98,7 @@ class PrefixHashLookup:
         if labels.size == 0:
             raise ValueError("cannot fit an empty lookup")
         if self.prefix_lengths[0] > packets.shape[1]:
-            raise ValueError(
-                "prefix length cannot exceed the number of packet columns"
-            )
+            raise ValueError("prefix length cannot exceed the number of packet columns")
 
         self.n_features_in_ = int(packets.shape[1])
         self.classes_ = np.unique(labels)
@@ -117,13 +109,12 @@ class PrefixHashLookup:
         label_codes = np.empty(labels.shape[0], dtype=code_dtype)
         for start in range(0, labels.shape[0], self.hash_batch_size):
             stop = min(start + self.hash_batch_size, labels.shape[0])
-            label_codes[start:stop] = np.searchsorted(
-                self.classes_, labels[start:stop]
-            ).astype(code_dtype, copy=False)
+            label_codes[start:stop] = np.searchsorted(self.classes_, labels[start:stop]).astype(
+                code_dtype, copy=False
+            )
 
         self.tables_ = tuple(
-            self._build_table(packets, label_codes, prefix_length)
-            for prefix_length in self.prefix_lengths
+            self._build_table(packets, label_codes, prefix_length) for prefix_length in self.prefix_lengths
         )
         return self
 
@@ -162,9 +153,7 @@ class PrefixHashLookup:
         self._check_is_fitted()
         packets = self._validate_packets(X, fitting=False)
         if packets.shape[1] != self.n_features_in_:
-            raise ValueError(
-                f"X has {packets.shape[1]} columns; expected {self.n_features_in_}"
-            )
+            raise ValueError(f"X has {packets.shape[1]} columns; expected {self.n_features_in_}")
 
         result_dtype = np.result_type(self.classes_.dtype, np.asarray(default_label).dtype)
         predictions = np.full(packets.shape[0], default_label, dtype=result_dtype)
@@ -209,13 +198,9 @@ class PrefixHashLookup:
         self._check_is_fitted()
         return int(sum(table.nbytes for table in self.tables_))
 
-    def _build_table(
-        self, packets: np.ndarray, label_codes: np.ndarray, prefix_length: int
-    ) -> PrefixTable:
+    def _build_table(self, packets: np.ndarray, label_codes: np.ndarray, prefix_length: int) -> PrefixTable:
         n_rows = packets.shape[0]
-        record_dtype = np.dtype(
-            [("first", "<u8"), ("second", "<u8"), ("label", label_codes.dtype)]
-        )
+        record_dtype = np.dtype([("first", "<u8"), ("second", "<u8"), ("label", label_codes.dtype)])
         records = np.empty(n_rows, dtype=record_dtype)
         records["label"] = label_codes
 
@@ -247,10 +232,7 @@ class PrefixHashLookup:
         pair_labels = records["label"][pair_indices]
         group_start = np.empty(pair_indices.size, dtype=bool)
         group_start[0] = True
-        group_start[1:] = (
-            (pair_first[1:] != pair_first[:-1])
-            | (pair_second[1:] != pair_second[:-1])
-        )
+        group_start[1:] = (pair_first[1:] != pair_first[:-1]) | (pair_second[1:] != pair_second[:-1])
         group_indices = np.flatnonzero(group_start)
 
         support = np.add.reduceat(pair_counts, group_indices)
@@ -258,18 +240,15 @@ class PrefixHashLookup:
         # selects the majority label and deterministically chooses the smallest
         # label code when counts tie.
         base = np.uint64(len(self.classes_) + 1)
-        scores = pair_counts * base + (
-            np.uint64(len(self.classes_)) - pair_labels.astype(np.uint64)
-        )
+        scores = pair_counts * base + (np.uint64(len(self.classes_)) - pair_labels.astype(np.uint64))
         best_scores = np.maximum.reduceat(scores, group_indices)
         matched_count = best_scores // base
-        best_labels = (
-            np.uint64(len(self.classes_)) - (best_scores % base)
-        ).astype(label_codes.dtype, copy=False)
+        best_labels = (np.uint64(len(self.classes_)) - (best_scores % base)).astype(
+            label_codes.dtype, copy=False
+        )
 
         retained = (support >= self.min_support) & (
-            matched_count.astype(np.float64)
-            >= self.min_purity * support.astype(np.float64)
+            matched_count.astype(np.float64) >= self.min_purity * support.astype(np.float64)
         )
         key_rows = pair_indices[group_indices[retained]]
         keys = _make_keys(records["first"][key_rows], records["second"][key_rows])
@@ -325,14 +304,10 @@ def _hash_rows(packets: np.ndarray, prefix_length: int) -> tuple[np.ndarray, np.
     combine_constant = np.uint64(0x9E3779B97F4A7C15)
 
     for column in range(prefix_length):
-        values = packets[:, column].astype(np.uint16, copy=False).astype(
-            np.uint64, copy=False
-        )
+        values = packets[:, column].astype(np.uint16, copy=False).astype(np.uint64, copy=False)
         first ^= values
         first *= fnv_prime
-        second ^= values + combine_constant + (second << np.uint64(6)) + (
-            second >> np.uint64(2)
-        )
+        second ^= values + combine_constant + (second << np.uint64(6)) + (second >> np.uint64(2))
         second *= second_prime
 
     # Avalanche the state so close packet values do not leave correlated high

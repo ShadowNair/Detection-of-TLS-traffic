@@ -1,5 +1,4 @@
 import csv
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,9 +10,7 @@ from traffic_detection.features import (
     FEATURE_NAMES,
     build_feature_memmap,
     extract_features,
-    merge_large_same_direction,
 )
-
 
 PACKET_COLUMNS = [f"tcp_len_{index}" for index in range(1, 31)]
 
@@ -76,22 +73,11 @@ class FeatureTests(unittest.TestCase):
         self.assertEqual(row["last_signed_size"], 1300)
         self.assertTrue(np.isfinite(features).all())
 
-    def test_large_packet_merge(self):
-        sequence = np.zeros((1, 30), dtype=np.int16)
-        sequence[0, :8] = [1300, 1400, 100, -1200, -1448, -31, 1250, -1300]
-        merged = merge_large_same_direction(sequence)
-        np.testing.assert_array_equal(
-            merged[0, :7], [2700, 100, -1200, -1448, -31, 1250, -1300]
-        )
-        self.assertEqual(merged.dtype, np.int32)
-
     def test_batched_feature_memmap_matches_direct_result(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             packet_path = root / "packets.npy"
-            packet_map = np.lib.format.open_memmap(
-                packet_path, mode="w+", dtype=np.int16, shape=(3, 30)
-            )
+            packet_map = np.lib.format.open_memmap(packet_path, mode="w+", dtype=np.int16, shape=(3, 30))
             packet_map[:] = 0
             packet_map[0, :3] = [10, -20, 30]
             packet_map[1, :2] = [1400, 1400]

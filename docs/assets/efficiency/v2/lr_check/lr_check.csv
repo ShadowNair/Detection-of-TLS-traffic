@@ -1,0 +1,7 @@
+run,parameters,macs_per_flow,receptive_field,schedule,learning_rate,epochs_trained,best_epoch,stop_reason,converged,val_macro_f1,test_macro_f1,minutes,model
+baseline_lr0.001,361304,6304320,21,plateau,0.001,15,15,max_epochs,False,0.8915651598871818,,4.857103136033326,baseline
+baseline_lr0.002,361304,6304320,21,plateau,0.002,15,15,max_epochs,False,0.8993955967597769,,4.974329324366666,baseline
+baseline_lr0.004,361304,6304320,21,plateau,0.004,15,15,max_epochs,False,0.9041679014043104,,4.923888524933348,baseline
+tiny_lr0.001,192396,3195104,13,plateau,0.001,15,15,max_epochs,False,0.8677692874177769,,3.249835219166668,tiny
+tiny_lr0.002,192396,3195104,13,plateau,0.002,15,14,max_epochs,False,0.8856208608537969,,3.2439634576833516,tiny
+tiny_lr0.004,192396,3195104,13,plateau,0.004,15,15,max_epochs,False,0.8934784718901095,,3.2491682352500066,tiny

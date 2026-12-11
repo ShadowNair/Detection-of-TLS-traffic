@@ -1,0 +1,13 @@
+{
+  "run": "abl_head",
+  "part": "validation",
+  "source_checkpoint_sha256": "4c1350e69e3c4b061c0bb53cf810c72e61290fec34e87aa595aad954c1a08579",
+  "rows": 412428,
+  "macro_f1": 0.9333720643406495,
+  "weighted_f1": 0.949204775898062,
+  "accuracy": 0.9491474875614653,
+  "mean_confidence_correct": 0.95273357629776,
+  "mean_confidence_incorrect": 0.5537643432617188,
+  "mean_margin_correct": 0.924368679523468,
+  "mean_margin_incorrect": 0.238577738404274
+}

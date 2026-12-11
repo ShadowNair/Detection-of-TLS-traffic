@@ -1,0 +1,15 @@
+{
+  "max_f1_drop": 0.003,
+  "reference": "baseline/torch",
+  "reference_macro_f1": 0.9550271087616573,
+  "winner": "baseline/onnxruntime",
+  "winner_macro_f1": 0.9550271087616573,
+  "winner_delta_macro_f1": 0.0,
+  "winner_throughput_gain": 4.817079915107646,
+  "winner_p95_ratio": 0.17521726653271769,
+  "rejected_for_quality": [
+    "catboost",
+    "tiny",
+    "tiny_kd"
+  ]
+}

@@ -2,7 +2,8 @@ import unittest
 
 import numpy as np
 
-from traffic_detection.cross_validation import balanced_sample_indices, summarize_folds
+from traffic_detection.data.sampling import balanced_sample_indices
+from traffic_detection.evaluation.cross_validation import summarize_folds
 
 
 class CrossValidationTests(unittest.TestCase):

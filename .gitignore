@@ -1,8 +1,9 @@
 # Python
 __pycache__/
 *.py[cod]
+*.egg-info/
 .pytest_cache/
-.mypy_cache/
+.ruff_cache/
 .venv/
 
 # Jupyter and editors
@@ -10,32 +11,28 @@ __pycache__/
 .idea/
 .vscode/
 
-# Competition data and prepared arrays
+# Competition data and prepared arrays (anchored: src/traffic_detection/data is code)
+/data/
+/prepared/
+/competition_data/
 *.csv
 *.parquet
 *.npy
-prepared/
-competition_data/
-data/
-smoke/
 
-# Small, reproducible EDA tables are intentionally versioned.
-!analysis_results/*.csv
-!docs/assets/evaluation/*.csv
-!docs/assets/efficiency/**/*.csv
+# Small result tables are versioned on purpose.
+!docs/assets/**/*.csv
 
-# Trained models and generated outputs
+# Weights and generated outputs
 *.pt
 *.pth
 *.cbm
-artifacts/
-colab_results/
-report_assets/
-submission*.zip
+*.onnx
+*.ts
+/artifacts/
+/colab_results/
+submission*.csv
 
-# Document rendering intermediates
-report_rendered/
+# Presentation build intermediates
 .presentation-build/
-presentation/
+presentation/node_modules
 *.pdf
-

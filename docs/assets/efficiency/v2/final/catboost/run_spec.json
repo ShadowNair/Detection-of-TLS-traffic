@@ -1,0 +1,25 @@
+{
+  "fingerprint": "db2d155d5afc6d4f46550c20529f804ddf05a7367a16155e78d6eaa8305689ab",
+  "spec": {
+    "protocol_version": 2,
+    "run_name": "catboost",
+    "family": "catboost",
+    "catboost": {
+      "depth": 6,
+      "learning_rate": 0.15,
+      "max_iterations": 1000,
+      "early_stopping_rounds": 50,
+      "l2_leaf_reg": 4.0,
+      "border_count": 64,
+      "cap_per_class": 5000,
+      "validation_rows": 100000,
+      "task_type": "GPU",
+      "seed": 42
+    },
+    "split": "75551b3fd003cc18",
+    "data": {
+      "rows": 8248546,
+      "classes": 252
+    }
+  }
+}

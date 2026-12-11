@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "traffic-detection"
+version = "0.2.0"
+description = "Application classification of encrypted TCP flows from packet sizes and directions"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26,<3",
+    "pandas>=2.2,<4",
+    "scikit-learn>=1.5,<2",
+    "scipy>=1.11",
+    "torch>=2.3,<3",
+    "tqdm>=4.66",
+    "matplotlib>=3.8,<4",
+    "tabulate>=0.9",
+    "catboost>=1.2,<2",
+    "onnx>=1.16",
+    "onnxruntime>=1.18",
+    "onnxscript>=0.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "nbformat>=5.9", "nbclient>=0.10", "nbconvert>=7", "ipykernel>=6"]
+kaggle = ["kaggle>=1.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "E402", "B905"]

@@ -1,0 +1,56 @@
+{
+  "fingerprint": "26755c2cddcce13ddd673d014a213f36a8ba81f581a041f990f63d499097a9b1",
+  "spec": {
+    "protocol_version": 2,
+    "run_name": "tiny_kd",
+    "model": {
+      "name": "tiny_kd",
+      "num_classes": 252,
+      "architecture": "cnn",
+      "conv_type": "dense",
+      "blocks": [
+        [
+          3,
+          1
+        ],
+        [
+          5,
+          1
+        ]
+      ],
+      "max_packet_size": 2048,
+      "size_embedding_dim": 16,
+      "direction_embedding_dim": 4,
+      "position_embedding_dim": 6,
+      "hidden_dim": 80,
+      "classifier_dim": 128,
+      "dropout": 0.15
+    },
+    "training": {
+      "schedule": "plateau",
+      "max_epochs": 60,
+      "batch_size": 4096,
+      "learning_rate": 0.004,
+      "weight_decay": 0.0001,
+      "label_smoothing": 0.02,
+      "class_weight_alpha": 0.25,
+      "max_class_weight": 5.0,
+      "warmup_epochs": 0.5,
+      "plateau_factor": 0.3,
+      "plateau_patience": 1,
+      "early_stopping_patience": 4,
+      "min_delta": 0.0002,
+      "min_lr": 1e-05,
+      "cap_per_class": 0,
+      "seed": 42,
+      "distill_alpha": 0.5,
+      "distill_temperature": 2.0
+    },
+    "split": "75551b3fd003cc18",
+    "data": {
+      "rows": 8248546,
+      "classes": 252
+    },
+    "teacher_sha256": "8636573f08c2f8af747e4991aeba620fc821f55a95e833e0dffb16c1dac13714"
+  }
+}

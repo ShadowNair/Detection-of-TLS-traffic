@@ -1,0 +1,13 @@
+{
+  "run": "abl_tiny_seed43",
+  "part": "validation",
+  "source_checkpoint_sha256": "53a03003652b68fa762e5fdea848ccd3d3cba4ef95904c60761b92945672e939",
+  "rows": 412428,
+  "macro_f1": 0.9182529489208078,
+  "weighted_f1": 0.9423425804023057,
+  "accuracy": 0.9421402038658869,
+  "mean_confidence_correct": 0.9456161856651306,
+  "mean_confidence_incorrect": 0.5392727851867676,
+  "mean_margin_correct": 0.9138705134391785,
+  "mean_margin_incorrect": 0.23728430271148682
+}

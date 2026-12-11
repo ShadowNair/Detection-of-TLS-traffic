@@ -1,0 +1,56 @@
+{
+  "fingerprint": "e6482ba42e009f5efc57170ba83cf38c0b9425e7d4acb582782737a3abcf9596",
+  "spec": {
+    "protocol_version": 2,
+    "run_name": "abl_tiny",
+    "model": {
+      "name": "abl_tiny",
+      "num_classes": 252,
+      "architecture": "cnn",
+      "conv_type": "dense",
+      "blocks": [
+        [
+          3,
+          1
+        ],
+        [
+          5,
+          1
+        ]
+      ],
+      "max_packet_size": 2048,
+      "size_embedding_dim": 16,
+      "direction_embedding_dim": 4,
+      "position_embedding_dim": 6,
+      "hidden_dim": 80,
+      "classifier_dim": 128,
+      "dropout": 0.15
+    },
+    "training": {
+      "schedule": "onecycle",
+      "max_epochs": 12,
+      "batch_size": 4096,
+      "learning_rate": 0.002,
+      "weight_decay": 0.0001,
+      "label_smoothing": 0.02,
+      "class_weight_alpha": 0.25,
+      "max_class_weight": 5.0,
+      "warmup_epochs": 0.5,
+      "plateau_factor": 0.3,
+      "plateau_patience": 1,
+      "early_stopping_patience": 4,
+      "min_delta": 0.0002,
+      "min_lr": 1e-05,
+      "cap_per_class": 20000,
+      "seed": 42,
+      "distill_alpha": 0.0,
+      "distill_temperature": 2.0
+    },
+    "split": "75551b3fd003cc18",
+    "data": {
+      "rows": 8248546,
+      "classes": 252
+    },
+    "teacher_sha256": null
+  }
+}

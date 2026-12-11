@@ -1,0 +1,13 @@
+{
+  "run": "tiny",
+  "part": "test",
+  "source_checkpoint_sha256": "c364f3d322f241c66c825433ecef2c8ef2f053c35ffa7b4bf11047afbc7a6367",
+  "rows": 412428,
+  "macro_f1": 0.9439183770231704,
+  "weighted_f1": 0.9591672512440864,
+  "accuracy": 0.9608513485990282,
+  "mean_confidence_correct": 0.9535670280456543,
+  "mean_confidence_incorrect": 0.5667018294334412,
+  "mean_margin_correct": 0.9303797483444214,
+  "mean_margin_incorrect": 0.24933689832687378
+}

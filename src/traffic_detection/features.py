@@ -6,8 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .data import N_PACKETS, iter_batches
-
+from .data.csv_memmap import N_PACKETS, iter_batches
 
 FEATURE_NAMES = (
     "flow_length",
@@ -110,10 +109,9 @@ def extract_features(sequences: np.ndarray, *, include_raw: bool = True) -> np.n
     direction_runs = np.where(length > 0, direction_changes + 1, 0)
 
     sorted_abs = np.sort(absolute, axis=1)
-    unique_abs = (
-        (sorted_abs[:, 0] > 0).astype(np.int16)
-        + ((sorted_abs[:, 1:] != sorted_abs[:, :-1]) & (sorted_abs[:, 1:] > 0)).sum(axis=1)
-    )
+    unique_abs = (sorted_abs[:, 0] > 0).astype(np.int16) + (
+        (sorted_abs[:, 1:] != sorted_abs[:, :-1]) & (sorted_abs[:, 1:] > 0)
+    ).sum(axis=1)
 
     last_index = np.maximum(length - 1, 0)
     last_value = values_i32[np.arange(len(values_i32)), last_index]
@@ -159,49 +157,6 @@ def extract_features(sequences: np.ndarray, *, include_raw: bool = True) -> np.n
     if include_raw:
         return np.concatenate((values_i32.astype(np.float32), engineered), axis=1)
     return engineered
-
-
-def merge_large_same_direction(
-    sequences: np.ndarray, *, threshold: int = 1200
-) -> np.ndarray:
-    """Merge consecutive large packets with the same direction.
-
-    Every maximal run whose individual absolute packet sizes are greater than the
-    threshold is replaced by its signed sum.  Other packets remain unchanged;
-    the shortened sequence is padded with zeros.  ``int32`` output prevents
-    overflow when many MTU-sized packets are combined.
-    """
-
-    values = np.asarray(sequences)
-    if values.ndim != 2 or values.shape[1] != N_PACKETS:
-        raise ValueError(f"sequences must have shape (n, {N_PACKETS}), got {values.shape}")
-    if threshold <= 0:
-        raise ValueError("threshold must be positive")
-    output = np.zeros(values.shape, dtype=np.int32)
-    values_i32 = values.astype(np.int32, copy=False)
-    for row_index, row in enumerate(values_i32):
-        destination = 0
-        source = 0
-        while source < N_PACKETS and row[source] != 0:
-            current = int(row[source])
-            if abs(current) > threshold:
-                direction = 1 if current > 0 else -1
-                total = current
-                source += 1
-                while (
-                    source < N_PACKETS
-                    and row[source] != 0
-                    and (1 if row[source] > 0 else -1) == direction
-                    and abs(int(row[source])) > threshold
-                ):
-                    total += int(row[source])
-                    source += 1
-                output[row_index, destination] = total
-            else:
-                output[row_index, destination] = current
-                source += 1
-            destination += 1
-    return output
 
 
 def build_feature_memmap(

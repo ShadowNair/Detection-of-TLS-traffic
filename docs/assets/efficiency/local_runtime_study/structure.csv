@@ -1,0 +1,7 @@
+candidate,parameters,macs_per_flow,receptive_field,artifact_bytes,torch_aten_ops_batch1,onnx_nodes,onnx_nodes_after_ort_optimisation,onnx_max_abs_logit_difference,onnx_top1_agreement
+baseline_cnn,361304.0,6304320.0,21.0,1464181,102.0,219.0,98.0,2.980232238769531e-07,1.0
+tiny_cnn_h80,192396.0,3195104.0,13.0,787411,94.0,198.0,93.0,2.682209014892578e-07,1.0
+depthwise_cnn,111516.0,884608.0,21.0,468359,108.0,225.0,104.0,2.2351741790771484e-07,1.0
+catboost_d6_t300,,,,39161536,,,,,
+catboost_d6_t1000,,,,130524416,,,,,
+catboost_d8_t500,,,,259577104,,,,,

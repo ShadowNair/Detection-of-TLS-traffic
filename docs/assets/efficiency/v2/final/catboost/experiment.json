@@ -1,0 +1,36 @@
+{
+  "status": "complete",
+  "run_name": "catboost",
+  "family": "catboost",
+  "fingerprint": "db2d155d5afc6d4f46550c20529f804ddf05a7367a16155e78d6eaa8305689ab",
+  "catboost_config": {
+    "depth": 6,
+    "learning_rate": 0.15,
+    "max_iterations": 1000,
+    "early_stopping_rounds": 50,
+    "l2_leaf_reg": 4.0,
+    "border_count": 64,
+    "cap_per_class": 5000,
+    "validation_rows": 100000,
+    "task_type": "GPU",
+    "seed": 42
+  },
+  "split": "75551b3fd003cc18",
+  "train_rows": 999452,
+  "trees": 1000,
+  "best_iteration": 999,
+  "converged": false,
+  "training_seconds": 4895.993995596001,
+  "checkpoint_bytes": 129676824,
+  "checkpoint_sha256": "0ec411c61ecc9bac70ebe03b6252a921589f401aa2d52cb790f16eed2925b2e0",
+  "best_validation": {
+    "macro_f1": 0.8451717729242131,
+    "weighted_f1": 0.9009196907085564,
+    "accuracy": 0.8975215067842145
+  },
+  "test": {
+    "macro_f1": 0.8458107939472272,
+    "weighted_f1": 0.8999149584912418,
+    "accuracy": 0.8965079965472761
+  }
+}
