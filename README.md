@@ -1,7 +1,8 @@
 # Детектирование приложений в зашифрованном TCP-трафике
 
-Курсовой проект по соревнованию Kaggle *Who's Talking: Classify Encrypted TCP
-Traffic*: по 30 знаковым размерам первых TCP-пакетов потока (знак — направление,
+Курсовой проект по соревнованию Kaggle
+[*Who's Talking: Classify Encrypted TCP Traffic*](https://www.kaggle.com/competitions/whos-talking-classify-encrypted-tcp-traffic-spring-2)
+(страница доступна только участникам соревнования): по 30 знаковым размерам первых TCP-пакетов потока (знак — направление,
 0 — конец потока) определить одно из 252 приложений. Содержимое пакетов и
 заголовки TLS недоступны и не разбираются: используются только размеры и
 направления пакетов.
@@ -122,6 +123,22 @@ python scripts/main_task/predict_ensemble.py --data-dir data/prepared \
        --ensemble-config artifacts/ensemble.json --output artifacts/submission_ensemble.csv
 python scripts/main_task/apply_exact_lookup.py --data-dir data/prepared \
        --base-submission artifacts/submission_ensemble.csv --output artifacts/submission_final.csv
+```
+
+Независимая проверка основной части (раздел 10 ноутбука 01): те же модели
+обучаются на разбиении 90 / 5 / 5, вес ансамбля выбирается на validation,
+метрики и вклад exact lookup считаются на test. Результатов этой проверки в
+репозитории пока нет.
+
+```bash
+python scripts/efficiency/make_split.py --data-dir data/prepared --output-dir artifacts/holdout/split --seed 2026
+python scripts/main_task/train_catboost.py --data-dir data/prepared --output-dir artifacts/holdout/catboost \
+    --split-dir artifacts/holdout/split
+python scripts/main_task/train_cnn.py --data-dir data/prepared --output-dir artifacts/holdout/cnn \
+    --split-dir artifacts/holdout/split --epochs 8
+python scripts/main_task/evaluate_holdout.py --data-dir data/prepared --split-dir artifacts/holdout/split \
+    --cnn-checkpoint artifacts/holdout/cnn/best.pt --catboost-model artifacts/holdout/catboost/model.cbm \
+    --output artifacts/holdout/holdout_evaluation.json
 ```
 
 Эффективность — один запуск (последовательность целиком — в ноутбуке `02`):

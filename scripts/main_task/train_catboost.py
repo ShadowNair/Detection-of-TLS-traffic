@@ -11,6 +11,7 @@ from sklearn.metrics import accuracy_score, f1_score
 from sklearn.model_selection import train_test_split
 
 from traffic_detection.data.sampling import balanced_sample_indices
+from traffic_detection.data.splits import load_holdout_split
 
 
 def main() -> None:
@@ -24,18 +25,29 @@ def main() -> None:
     parser.add_argument("--learning-rate", type=float, default=0.15)
     parser.add_argument("--task-type", choices=["CPU", "GPU"], default="GPU")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--split-dir",
+        type=Path,
+        help="train/validation/test split from scripts/efficiency/make_split.py; "
+        "test rows are then never read here (replaces --val-size)",
+    )
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     features = np.load(args.data_dir / "train_features.npy", mmap_mode="r")
     y = np.load(args.data_dir / "train_labels.npy", mmap_mode="r")
     all_indices = np.arange(len(y), dtype=np.int32)
-    fit_candidates, val_indices = train_test_split(
-        all_indices,
-        test_size=args.val_size,
-        random_state=args.seed,
-        stratify=np.asarray(y),
-    )
+    if args.split_dir is not None:
+        split = load_holdout_split(args.split_dir)
+        fit_candidates, val_indices = split.train, split.validation
+        print(f"split {split.fingerprint}: test={len(split.test):,} rows are not used")
+    else:
+        fit_candidates, val_indices = train_test_split(
+            all_indices,
+            test_size=args.val_size,
+            random_state=args.seed,
+            stratify=np.asarray(y),
+        )
     local_indices = balanced_sample_indices(np.asarray(y)[fit_candidates], args.cap_per_class, args.seed)
     fit_indices = fit_candidates[local_indices]
     del fit_candidates, all_indices

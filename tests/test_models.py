@@ -143,3 +143,28 @@ def test_class_order_check_accepts_only_label_indices_in_order():
     for wrong in ([0, 2, 1], [0, 1], ["a", "b", "c"]):
         with pytest.raises(ValueError):
             check_class_order(wrong, 3)
+
+
+def test_holdout_override_report_counts_fixed_and_broken_rows():
+    import numpy as np
+
+    from traffic_detection.evaluation.holdout import override_report, paired_bootstrap_macro_f1_delta
+
+    target = np.array([0, 0, 1, 1, 2, 2])
+    base = np.array([0, 1, 1, 1, 2, 0])
+    lookup = np.array([-1, 0, 0, 1, -1, 1])  # fixes row 1, breaks row 2, keeps row 3, row 5 stays wrong
+    report = override_report(target, base, lookup, 3)
+    assert report["covered_rows"] == 4
+    assert report["changed_rows"] == 3
+    assert (report["fixed_rows"], report["broken_rows"], report["changed_both_wrong_rows"]) == (1, 1, 1)
+    assert report["lookup_accuracy_on_covered"] == pytest.approx(0.5)
+    assert report["model_accuracy_on_covered"] == pytest.approx(0.5)
+
+    empty = override_report(target, base, np.full(6, -1), 3)
+    assert empty["covered_rows"] == 0 and empty["lookup_accuracy_on_covered"] is None
+    assert empty["macro_f1_delta"] == 0.0
+
+    same = paired_bootstrap_macro_f1_delta(target, base, base, 3, n_resamples=20)
+    assert same["delta"] == 0.0 and same["ci95_low"] == 0.0 and same["ci95_high"] == 0.0
+    better = paired_bootstrap_macro_f1_delta(target, target, base, 3, n_resamples=50)
+    assert better["delta"] > 0 and better["ci95_low"] <= better["delta"] <= better["ci95_high"]

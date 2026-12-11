@@ -12,6 +12,7 @@ from sklearn.model_selection import train_test_split
 from torch.utils.data import DataLoader
 
 from traffic_detection.data.dataset import MemmapPacketDataset
+from traffic_detection.data.splits import load_holdout_split
 from traffic_detection.models import build_model, preset
 from traffic_detection.training.loop import evaluate, train_one_epoch
 from traffic_detection.training.losses import CrossEntropyObjective, make_class_weights
@@ -32,6 +33,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--max-train-rows", type=int, default=None)
+    parser.add_argument(
+        "--split-dir",
+        type=Path,
+        help="train/validation/test split from scripts/efficiency/make_split.py; "
+        "test rows are then never read here (replaces --val-size and --seed for the split)",
+    )
     return parser.parse_args()
 
 
@@ -57,12 +64,20 @@ def main() -> None:
             stratify=np.asarray(y),
         )
         all_indices = selected.astype(np.int32, copy=False)
-    train_idx, val_idx = train_test_split(
-        all_indices,
-        test_size=args.val_size,
-        random_state=args.seed,
-        stratify=np.asarray(y)[all_indices],
-    )
+    if args.split_dir is not None:
+        if args.max_train_rows:
+            raise ValueError("--max-train-rows cannot be combined with --split-dir")
+        split = load_holdout_split(args.split_dir)
+        train_idx, val_idx = split.train, split.validation
+        print(f"split {split.fingerprint}: train={len(train_idx):,}, validation={len(val_idx):,}, "
+              f"test={len(split.test):,} (not used)")
+    else:
+        train_idx, val_idx = train_test_split(
+            all_indices,
+            test_size=args.val_size,
+            random_state=args.seed,
+            stratify=np.asarray(y)[all_indices],
+        )
     train_idx = train_idx.astype(np.int32, copy=False)
     val_idx = val_idx.astype(np.int32, copy=False)
     np.save(args.output_dir / "val_indices.npy", val_idx)
