@@ -26,7 +26,8 @@ def main() -> None:
     test_ids = np.load(args.data_dir / "test_ids.npy", mmap_mode="r")
     labels = json.loads((args.data_dir / "classes.json").read_text(encoding="utf-8"))
 
-    # Train rows are unique, so support=1 is intentional for the exact table.
+    # support=1: a single exact match in train overrides the model prediction.  The
+    # effect of this step was not validated on a holdout (see REPORT.md, section 10).
     lookup = PrefixHashLookup(
         prefix_lengths=[30],
         min_support=1,

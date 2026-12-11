@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Generate multiclass ROC/PR and error diagnostics from saved model weights.
 
-The script reconstructs the untouched validation split used by the final models.
+The script reconstructs the validation split of the main task.  The same split was
+used to pick the CNN epoch, to stop CatBoost and to tune the ensemble weight, so the
+numbers are validation metrics, not an untouched test estimate.
 It can read prepared memmaps or extract a stratified validation sample directly
 from the original train.csv.  No model is trained.
 """
@@ -430,7 +432,7 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     configure_plots()
 
-    checkpoint = torch.load(args.cnn_checkpoint, map_location="cpu", weights_only=False)
+    checkpoint = torch.load(args.cnn_checkpoint, map_location="cpu", weights_only=True)
     classes = [str(label) for label in checkpoint["labels"]]
     n_classes = len(classes)
     packets, target, sample_indices, validation_counts = load_validation_sample(
@@ -487,7 +489,7 @@ def main() -> None:
     pairs.to_csv(args.output_dir / "confusion_pairs.csv", index=False)
     np.save(args.output_dir / "diagnostic_sample_indices.npy", sample_indices)
     payload = {
-        "evaluation_type": "stratified_sample_of_untouched_holdout",
+        "evaluation_type": "stratified_sample_of_validation_used_for_model_selection",
         "warning": (
             "ROC/PR use model probabilities on the original seed=42 validation split. "
             "When max_rows is non-zero, the holdout is stratified down to that size."

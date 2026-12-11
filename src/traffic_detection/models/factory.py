@@ -34,7 +34,7 @@ def config_from_checkpoint(checkpoint: dict[str, Any]) -> ModelConfig:
 def load_checkpoint(path: Path | str, device: str | torch.device = "cpu") -> tuple[nn.Module, dict[str, Any]]:
     """Return an evaluation-mode model and the raw checkpoint dictionary."""
 
-    checkpoint = torch.load(Path(path), map_location="cpu", weights_only=False)
+    checkpoint = torch.load(Path(path), map_location="cpu", weights_only=True)
     model = build_model(config_from_checkpoint(checkpoint))
     model.load_state_dict(checkpoint["model_state"])
     return model.to(device).eval(), checkpoint

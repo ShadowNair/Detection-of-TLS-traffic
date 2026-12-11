@@ -17,7 +17,7 @@ def load_experiment(run_dir: Path) -> dict:
 
 
 def training_table(run_dirs: list[Path]) -> pd.DataFrame:
-    """How each run was trained and whether it actually converged."""
+    """How each run was trained and whether early stopping ended it."""
 
     rows = []
     for run_dir in run_dirs:

@@ -46,8 +46,8 @@ def cnn_probabilities(
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
-            "Evaluate existing model weights on stratified parts of their untouched "
-            "validation holdout (this is a stability check, not retrained K-fold CV)"
+            "Evaluate existing model weights on stratified parts of the validation "
+            "split that was also used for model selection (this is a stability check, not retrained K-fold CV)"
         )
     )
     parser.add_argument("--data-dir", type=Path, required=True)
@@ -92,7 +92,7 @@ def main() -> None:
     if counts.min() < args.folds:
         raise ValueError(f"Every class needs at least {args.folds} holdout rows; minimum is {counts.min()}")
 
-    checkpoint = torch.load(args.cnn_checkpoint, map_location="cpu", weights_only=False)
+    checkpoint = torch.load(args.cnn_checkpoint, map_location="cpu", weights_only=True)
     if checkpoint["num_classes"] != n_classes:
         raise ValueError("Checkpoint and prepared data have different class counts")
     if list(checkpoint["labels"]) != list(classes):

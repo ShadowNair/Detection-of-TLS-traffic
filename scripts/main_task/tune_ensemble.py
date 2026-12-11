@@ -9,7 +9,7 @@ import numpy as np
 import torch
 from catboost import CatBoostClassifier
 
-from traffic_detection.evaluation.metrics import confusion_matrix, f1_from_confusion
+from traffic_detection.evaluation.metrics import check_class_order, confusion_matrix, f1_from_confusion
 from traffic_detection.models import build_model, config_from_checkpoint
 
 
@@ -51,7 +51,8 @@ def main() -> None:
 
     cat_model = CatBoostClassifier()
     cat_model.load_model(args.catboost_dir / "model.cbm")
-    checkpoint = torch.load(args.cnn_dir / "best.pt", map_location="cpu", weights_only=False)
+    check_class_order(cat_model.classes_, n_classes, "CatBoost")
+    checkpoint = torch.load(args.cnn_dir / "best.pt", map_location="cpu", weights_only=True)
     cnn_model = build_model(config_from_checkpoint(checkpoint))
     cnn_model.load_state_dict(checkpoint["model_state"])
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

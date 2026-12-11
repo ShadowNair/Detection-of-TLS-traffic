@@ -1,6 +1,6 @@
 """Comparison table, Pareto front and the model-selection rule.
 
-Selection rule (fixed before looking at test results):
+Selection rule (taken unchanged from version 1, set before the version-2 runs):
 
 1. quality constraint: ``macro_f1 >= macro_f1(reference) - max_f1_drop``;
 2. among candidates that satisfy it, choose the highest CPU end-to-end

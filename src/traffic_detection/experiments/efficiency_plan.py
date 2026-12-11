@@ -3,7 +3,7 @@
 Each stage answers one question raised about version 1:
 
 * ``LR_CHECK``  - are the training settings reasonable for *each* architecture?
-* ``FINAL``     - quality at convergence (early stopping), not at a fixed 12-epoch budget;
+* ``FINAL``     - quality when trained until early stopping, not at a fixed 12-epoch budget;
 * ``ABLATION``  - which of the simultaneous baseline -> TinyCNN changes causes the drop;
 * ``DISTILLATION`` and the CatBoost / ONNX candidates - concrete attempts to get
   baseline quality at lower cost.
@@ -41,7 +41,7 @@ LR_CHECK_CAP_PER_CLASS = 5_000
 LR_CHECK_MAX_EPOCHS = 15
 LR_CHECK_PATIENCE = 3
 
-# Stage B: training to convergence on the full train part.
+# Stage B: training until early stopping on the full train part.
 FINAL_MAX_EPOCHS = 60
 FINAL_PATIENCE = 4
 
@@ -82,5 +82,5 @@ DISTILLATION = RunPlan("tiny_kd", "tiny_cnn", "TinyCNN + distillation", {"hidden
 DISTILL_ALPHA = 0.5
 DISTILL_TEMPERATURE = 2.0
 
-# Model-selection rule, fixed before the test part is opened.
+# Model-selection rule, taken unchanged from version 1 (set before the version-2 runs).
 MAX_F1_DROP = 0.003

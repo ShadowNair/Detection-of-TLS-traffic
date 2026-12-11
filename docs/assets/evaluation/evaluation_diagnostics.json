@@ -1,5 +1,5 @@
 {
-  "evaluation_type": "stratified_sample_of_untouched_holdout",
+  "evaluation_type": "stratified_sample_of_validation_used_for_model_selection",
   "warning": "ROC/PR use model probabilities on the original seed=42 validation split. When max_rows is non-zero, the holdout is stratified down to that size.",
   "rows": 100000,
   "full_holdout_rows": 412428,

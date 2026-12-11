@@ -113,6 +113,8 @@ def extract_features(sequences: np.ndarray, *, include_raw: bool = True) -> np.n
         (sorted_abs[:, 1:] != sorted_abs[:, :-1]) & (sorted_abs[:, 1:] > 0)
     ).sum(axis=1)
 
+    # Assumes zeros are trailing padding only (true for the competition data, see
+    # docs/data_analysis.md); a zero in the middle of a flow would shift this index.
     last_index = np.maximum(length - 1, 0)
     last_value = values_i32[np.arange(len(values_i32)), last_index]
     last_value = np.where(nonempty, last_value, 0)

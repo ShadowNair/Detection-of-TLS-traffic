@@ -134,3 +134,12 @@ def test_receptive_field_and_compute_accounting():
     assert multiply_accumulates_per_flow(depthwise) < multiply_accumulates_per_flow(
         dataclasses.replace(depthwise, conv_type="dense")
     )
+
+
+def test_class_order_check_accepts_only_label_indices_in_order():
+    from traffic_detection.evaluation.metrics import check_class_order
+
+    check_class_order([0, 1, 2], 3)
+    for wrong in ([0, 2, 1], [0, 1], ["a", "b", "c"]):
+        with pytest.raises(ValueError):
+            check_class_order(wrong, 3)

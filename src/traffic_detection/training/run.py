@@ -36,7 +36,7 @@ class TrainingConfig:
     ``schedule="onecycle"`` trains for exactly ``max_epochs`` (equal-budget
     comparison).  ``schedule="plateau"`` trains until validation macro-F1 has
     not improved by more than ``min_delta`` for ``early_stopping_patience``
-    epochs (convergence), with ``max_epochs`` only as a safety cap.
+    epochs (early stopping), with ``max_epochs`` only as a safety cap.
     """
 
     schedule: Literal["onecycle", "plateau"]
@@ -252,7 +252,7 @@ def run_training(
     }
     best_f1, stale_epochs, start_epoch = -1.0, 0, 1
     if state is RunState.RESUME:
-        saved = torch.load(output_dir / "last.pt", map_location=device, weights_only=False)
+        saved = torch.load(output_dir / "last.pt", map_location=device, weights_only=True)
         model.load_state_dict(saved["model_state"])
         optimizer.load_state_dict(saved["optimizer_state"])
         schedule.load_state_dict(saved["schedule_state"])
@@ -325,8 +325,9 @@ def run_training(
             break
 
     experiment["stop_reason"] = stop_reason
-    # Only early stopping shows that more epochs would not help.  A run that hit
-    # max_epochs (or a fixed one-cycle budget) gives a lower bound on quality.
+    # ``converged`` means only "stopped by early stopping in this schedule"; it is
+    # not proof of the architecture's limit.  A run that hit max_epochs (or a
+    # fixed one-cycle budget) gives a lower bound on quality.
     experiment["converged"] = stop_reason == "early_stopping"
     experiment["epochs_trained"] = experiment["history"][-1]["epoch"]
     experiment["checkpoint_bytes"] = (output_dir / "best.pt").stat().st_size

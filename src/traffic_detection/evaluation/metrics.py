@@ -24,3 +24,21 @@ def f1_from_confusion(cm: np.ndarray) -> dict[str, float | np.ndarray]:
         "per_class_f1": per_class,
         "support": support,
     }
+
+
+def check_class_order(model_classes, n_classes: int, source: str = "model") -> None:
+    """Fail if probability columns of a fitted classifier are not ``0 .. n_classes - 1``.
+
+    The ensemble adds CNN and CatBoost probabilities column by column, which is
+    only valid when both use the label indices of ``classes.json`` in the same order.
+    """
+
+    try:
+        observed = [int(value) for value in np.asarray(model_classes).reshape(-1)]
+    except (TypeError, ValueError):
+        observed = None
+    if observed != list(range(n_classes)):
+        raise ValueError(
+            f"{source} classes are not the label indices 0..{n_classes - 1} in order; "
+            "its probability columns cannot be combined with another model"
+        )
