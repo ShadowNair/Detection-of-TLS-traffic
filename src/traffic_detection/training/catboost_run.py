@@ -107,7 +107,9 @@ def run_catboost(
         eval_set=(_features(packets, early_stop), y[early_stop]),
         use_best_model=True,
     )
-    training_seconds = time.perf_counter() - started
+    training_seconds = time.perf_counter() - started  # includes feature extraction
+    histories = [values for part in model.get_evals_result().values() for values in part.values()]
+    iterations_run = max((len(values) for values in histories), default=int(model.tree_count_))
     model_path = output_dir / "model.cbm"
     model.save_model(str(model_path))
 
@@ -125,7 +127,10 @@ def run_catboost(
         "train_rows": int(len(train)),
         "trees": int(model.tree_count_),
         "best_iteration": int(model.get_best_iteration()),
-        "converged": int(model.tree_count_) < config.max_iterations,
+        "iterations_run": iterations_run,
+        # ``tree_count_`` is cut to the best iteration by ``use_best_model``, so it cannot
+        # tell whether early stopping fired; the length of the evaluation history can.
+        "converged": iterations_run < config.max_iterations,
         "training_seconds": training_seconds,
         "checkpoint_bytes": model_path.stat().st_size,
         "checkpoint_sha256": file_sha256(model_path),

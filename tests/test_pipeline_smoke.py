@@ -1,8 +1,8 @@
 """End-to-end run of the efficiency pipeline on a small synthetic dataset.
 
 Checks that the command-line tools fit together exactly as the Colab notebook
-calls them: data preparation, split, training (both schedules, resume, stale
-detection, distillation), CatBoost, ONNX export, benchmarks, error analysis and
+calls them: data preparation, split, training (both schedules, reuse of a finished
+run, stale detection, distillation), CatBoost, ONNX export, benchmarks, error analysis and
 the final summary.
 """
 

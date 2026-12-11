@@ -72,6 +72,25 @@ def test_dropout_override_reaches_the_modules():
     assert rates == {0.37, 0.37 / 2}
 
 
+@pytest.mark.parametrize("field", ["hidden_dim", "classifier_dim"])
+def test_mlp_overrides_change_the_built_network(field):
+    config = preset("mlp", 252)
+    changed = with_overrides(config, **{field: STRUCTURAL_CHANGES[field]})
+    before = {k: v.shape for k, v in build_model(config).state_dict().items()}
+    after = {k: v.shape for k, v in build_model(changed).state_dict().items()}
+    assert before != after
+
+
+@pytest.mark.parametrize(
+    "field", ["blocks", "conv_type", "size_embedding_dim", "direction_embedding_dim", "position_embedding_dim"]
+)
+def test_mlp_rejects_overrides_it_would_ignore(field):
+    """The MLP has no embeddings or convolutions: such an override must not be recorded silently."""
+
+    with pytest.raises(ValueError, match="does not use"):
+        with_overrides(preset("mlp", 252), **{field: STRUCTURAL_CHANGES[field]})
+
+
 def test_unknown_override_is_an_error():
     with pytest.raises(ValueError):
         with_overrides(preset("baseline_cnn", 5), hidden=12)

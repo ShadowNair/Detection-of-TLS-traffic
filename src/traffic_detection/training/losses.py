@@ -12,10 +12,11 @@ def make_class_weights(labels: np.ndarray, n_classes: int, *, alpha: float, max_
     """Smoothed inverse-frequency weights ``(max_count / count) ** alpha``, capped, mean one.
 
     ``alpha=0`` gives uniform weights, ``alpha=1`` full inverse frequency.  The
-    value 0.25 used in this project was chosen in the main task: it raises the
-    weight of the rarest classes only moderately, because full inverse
-    frequency with a 1:1000 imbalance makes the gradient dominated by a few
-    hundred rows of rare classes.
+    value 0.25 used in this project was inherited from the main task and was
+    not tuned: with the 95:1 imbalance of the full train part the
+    rarest class gets about 3.1 times the weight of the most frequent one
+    instead of 95 times (after normalisation its weight is about 1.7).  The
+    weights are computed on the rows actually used for training.
     """
 
     counts = np.bincount(np.asarray(labels), minlength=n_classes).astype(np.float64)

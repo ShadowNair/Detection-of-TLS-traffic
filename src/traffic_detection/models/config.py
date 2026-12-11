@@ -1,8 +1,11 @@
 """Model configuration and named presets.
 
-Every field of :class:`ModelConfig` is consumed by :func:`build_model`; there is no
-preset that silently ignores overrides.  ``tests/test_models.py`` checks this by
-changing each field and asserting that the built network changes.
+Every field of :class:`ModelConfig` is consumed by the CNN (``architecture="cnn"``);
+``tests/test_models.py`` checks this by changing each structural field of the CNN
+presets and asserting that the built network changes.  The MLP has no embeddings
+and no convolutions, so it does not use the fields listed in
+:data:`CNN_ONLY_FIELDS`; :func:`with_overrides` refuses to override them for an
+MLP instead of recording a value that the network would ignore.
 """
 
 from __future__ import annotations
@@ -13,6 +16,15 @@ from typing import Any, Literal
 Architecture = Literal["cnn", "mlp"]
 ConvType = Literal["dense", "depthwise"]
 BlockSpec = tuple[tuple[int, int], ...]  # (kernel_size, dilation) per residual block
+
+# Fields read only by PacketCNN.  PacketMLP ignores them.
+CNN_ONLY_FIELDS = (
+    "conv_type",
+    "blocks",
+    "size_embedding_dim",
+    "direction_embedding_dim",
+    "position_embedding_dim",
+)
 
 BASELINE_BLOCKS: BlockSpec = ((3, 1), (5, 1), (3, 2))
 TWO_BLOCKS: BlockSpec = ((3, 1), (5, 1))
@@ -137,11 +149,16 @@ PRESET_NAMES = ("baseline_cnn", "tiny_cnn", "depthwise_cnn", "mlp")
 
 
 def with_overrides(config: ModelConfig, **overrides: Any) -> ModelConfig:
-    """Apply non-``None`` overrides; unknown names raise instead of being dropped."""
+    """Apply non-``None`` overrides; unknown or unused names raise instead of being dropped."""
 
     known = {field.name for field in fields(ModelConfig)}
     unknown = set(overrides) - known
     if unknown:
         raise ValueError(f"Unknown model config fields: {sorted(unknown)}")
     changes = {key: value for key, value in overrides.items() if value is not None}
-    return replace(config, **changes)
+    result = replace(config, **changes)
+    if result.architecture == "mlp":
+        ignored = sorted(set(changes) & set(CNN_ONLY_FIELDS))
+        if ignored:
+            raise ValueError(f"The MLP does not use {ignored}; overriding them would have no effect")
+    return result

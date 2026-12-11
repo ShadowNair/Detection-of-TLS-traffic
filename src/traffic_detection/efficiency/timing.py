@@ -10,8 +10,9 @@ Definitions used everywhere in the project (code, tables, report):
 
 Throughput is deliberately *not* derived from the median: the median ignores how
 long the slow calls took, but a server that processes flows one after another
-spends that time anyway.  Consequently a model can improve p50 latency by 19 %
-and throughput by only 16 % when its tail is heavier - both numbers are correct.
+spends that time anyway.  Consequently a model can cut p50 latency by 19 % and
+mean latency by only 14 % (throughput +16 %) when its tail is heavier - all
+three numbers are correct.
 """
 
 from __future__ import annotations

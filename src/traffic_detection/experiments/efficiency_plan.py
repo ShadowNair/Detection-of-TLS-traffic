@@ -45,9 +45,12 @@ LR_CHECK_PATIENCE = 3
 FINAL_MAX_EPOCHS = 60
 FINAL_PATIENCE = 4
 
-# Stage C: one factor at a time, baseline -> TinyCNN, equal budget (v1 protocol: 12 one-cycle epochs).
+# Stage E: baseline -> TinyCNN one group of fields at a time, equal budget (v1 protocol:
+# 12 one-cycle epochs).  The six differing fields are changed in four runs; ``abl_head``
+# changes three of them together (classifier width, dropout - which also sets the
+# dropout inside the conv blocks - and the position embedding).
 ABLATION_EPOCHS = 12
-ABLATION_CAP_PER_CLASS = 20_000  # ~36 % of train; set 0 to run on the full train part
+ABLATION_CAP_PER_CLASS = 20_000  # 38 % of train (2 854 436 rows); set 0 to run on the full train part
 ABLATION = (
     RunPlan("abl_reference", "baseline_cnn", "исходная CNN (референс)"),
     RunPlan("abl_reference_seed43", "baseline_cnn", "референс, другой seed (шум)", seed=43),

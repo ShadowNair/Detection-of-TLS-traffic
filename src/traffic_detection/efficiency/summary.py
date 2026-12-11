@@ -6,7 +6,10 @@ Selection rule (fixed before looking at test results):
 2. among candidates that satisfy it, choose the highest CPU end-to-end
    throughput at ``batch_size=1`` (equivalently, the lowest mean latency);
 3. p95 latency, artefact size and integration cost are reported next to it
-   and are used only to break near-ties.
+   for a manual decision between near-ties; :func:`select_model` itself
+   applies only steps 1-2.
+
+The quality constraint is evaluated on the test part for every candidate.
 """
 
 from __future__ import annotations

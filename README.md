@@ -14,15 +14,17 @@ Traffic*: по 30 знаковым размерам первых TCP-пакет�
 
 | Результат | Значение |
 |---|---|
-| Исходная CNN, test 412 428 потоков | macro-F1 0,9452 |
+| Исходная CNN, test 412 428 потоков, 12 эпох (версия 1) | macro-F1 0,9452 |
+| Исходная CNN, тот же test, до early stopping (версия 2) | macro-F1 0,9550 |
 | Ансамбль CNN + CatBoost (validation основной части) | macro-F1 0,9432 |
-| Та же CNN в ONNX Runtime вместо PyTorch, CPU, 1 поток, batch 1 | в 3,9 раза быстрее, веса не меняются |
+| Та же CNN в ONNX Runtime вместо PyTorch, CPU, 1 поток, batch 1 | в 5,8 раза выше throughput, предсказания на test совпадают; на batch 32–256 выигрыша нет |
+| TinyCNN-80 до early stopping | macro-F1 0,9439 (−0,011), порог 0,003 не пройден |
 
 ## Требования
 
 | Что | Версия / примечание |
 |---|---|
-| Python | 3.10 – 3.13 (проверено на 3.13; в Colab 3.12) |
+| Python | 3.10 – 3.13 (проверено на 3.13; в Colab 3.13) |
 | ОС | Linux или macOS; Windows не проверялся |
 | GPU | желателен для обучения (CUDA, в Colab — T4). Тесты, анализ и замеры скорости работают на CPU |
 | Диск | ≈ 2,3 ГБ CSV + ≈ 0,8 ГБ подготовленных `int16` массивов (+ ≈ 3,3 ГБ признаков с `--with-features`) |
@@ -43,8 +45,12 @@ pytest                           # ~1 минута, данные соревно�
 
 Тесты включают сквозной прогон пайплайна эффективности на синтетических данных
 (`tests/test_pipeline_smoke.py`): подготовка данных → разбиение → обучение →
-продолжение и отказ при изменённых настройках → distillation → CatBoost → ONNX →
-бенчмарки → итоговая таблица.
+повторное использование готового запуска и отказ при изменённых настройках →
+distillation → CatBoost → ONNX → бенчмарки → итоговая таблица. Продолжение
+прерванного обучения проверяется только на уровне распознавания (`RunState.RESUME`
+в `tests/test_run_registry.py`); сама загрузка `last.pt` тестами не покрыта.
+Бенчмарк и сквозной тест используют модуль `resource` и работают только на
+Linux/macOS.
 
 ## Данные
 
@@ -105,7 +111,7 @@ python scripts/efficiency/make_split.py  --data-dir data/prepared --output-dir a
        --expect-split-json docs/assets/efficiency/v1_colab/split/split.json
 python scripts/efficiency/train_model.py --data-dir data/prepared --split-dir artifacts/split \
        --output-dir artifacts/runs/baseline --preset baseline_cnn \
-       --schedule plateau --max-epochs 60 --evaluate-test
+       --schedule plateau --learning-rate 0.004 --max-epochs 60 --evaluate-test
 python scripts/efficiency/export_onnx.py --data-dir data/prepared --split-dir artifacts/split \
        --run-dir artifacts/runs/baseline
 python scripts/efficiency/benchmark.py   --data-dir data/prepared --split-dir artifacts/split \
